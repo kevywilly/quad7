@@ -1,0 +1,9 @@
+base=stand
+speed=0.1
+gait=clean
+symmetry=0.0
+mirror=True
+beat=1.8
+tough=True
+from=clean-8
+fade=0.1,0.02,24394630,4000000.0

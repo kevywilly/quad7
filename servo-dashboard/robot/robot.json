@@ -103,9 +103,9 @@
       "ratio": 1,
       "drive": "direct",
       "calibration": {
-        "offset": 103,
-        "previousOffset": 102,
-        "time": "2026-12-17T04:47:24.016Z"
+        "offset": 134,
+        "previousOffset": 134,
+        "time": "2026-12-27T10:18:21.760Z"
       }
     },
     {
@@ -116,9 +116,9 @@
       "ratio": 1,
       "drive": "direct",
       "calibration": {
-        "offset": 161,
-        "previousOffset": 161,
-        "time": "2026-12-17T04:47:24.016Z"
+        "offset": 136,
+        "previousOffset": 136,
+        "time": "2026-12-27T10:18:21.760Z"
       }
     },
     {
@@ -129,9 +129,9 @@
       "ratio": 1,
       "drive": "direct",
       "calibration": {
-        "offset": 43,
-        "previousOffset": 84,
-        "time": "2026-12-22T07:38:48.427Z"
+        "offset": 65,
+        "previousOffset": 65,
+        "time": "2026-12-27T10:18:21.760Z"
       }
     },
     {
@@ -142,9 +142,9 @@
       "ratio": 1,
       "drive": "direct",
       "calibration": {
-        "offset": 88,
-        "previousOffset": 88,
-        "time": "2026-12-17T04:47:24.016Z"
+        "offset": 72,
+        "previousOffset": 72,
+        "time": "2026-12-27T10:18:21.760Z"
       }
     },
     {
@@ -155,9 +155,9 @@
       "ratio": 1,
       "drive": "direct",
       "calibration": {
-        "offset": -65,
-        "previousOffset": -91,
-        "time": "2026-12-17T04:47:24.016Z"
+        "offset": -108,
+        "previousOffset": -108,
+        "time": "2026-12-27T10:18:21.760Z"
       }
     },
     {
@@ -168,9 +168,9 @@
       "ratio": 1,
       "drive": "direct",
       "calibration": {
-        "offset": 156,
-        "previousOffset": 153,
-        "time": "2026-12-17T04:47:24.016Z"
+        "offset": 162,
+        "previousOffset": 162,
+        "time": "2026-12-27T10:18:21.760Z"
       }
     },
     {
@@ -179,7 +179,12 @@
       "id": 31,
       "dir": 1,
       "ratio": 1,
-      "drive": "direct"
+      "drive": "direct",
+      "calibration": {
+        "offset": 194,
+        "previousOffset": 194,
+        "time": "2026-12-27T10:18:21.760Z"
+      }
     },
     {
       "leg": 3,
@@ -187,7 +192,12 @@
       "id": 32,
       "dir": -1,
       "ratio": 1,
-      "drive": "direct"
+      "drive": "direct",
+      "calibration": {
+        "offset": 87,
+        "previousOffset": 88,
+        "time": "2026-12-27T10:18:21.760Z"
+      }
     },
     {
       "leg": 3,
@@ -195,7 +205,12 @@
       "id": 33,
       "dir": -1,
       "ratio": 1,
-      "drive": "direct"
+      "drive": "direct",
+      "calibration": {
+        "offset": 87,
+        "previousOffset": 85,
+        "time": "2026-12-27T10:18:21.760Z"
+      }
     },
     {
       "leg": 4,
@@ -203,7 +218,12 @@
       "id": 41,
       "dir": -1,
       "ratio": 1,
-      "drive": "direct"
+      "drive": "direct",
+      "calibration": {
+        "offset": 86,
+        "previousOffset": 85,
+        "time": "2026-12-27T10:18:21.760Z"
+      }
     },
     {
       "leg": 4,
@@ -211,7 +231,12 @@
       "id": 42,
       "dir": 1,
       "ratio": 1,
-      "drive": "direct"
+      "drive": "direct",
+      "calibration": {
+        "offset": 127,
+        "previousOffset": 128,
+        "time": "2026-12-27T10:18:21.760Z"
+      }
     },
     {
       "leg": 4,
@@ -219,7 +244,12 @@
       "id": 43,
       "dir": 1,
       "ratio": 1,
-      "drive": "direct"
+      "drive": "direct",
+      "calibration": {
+        "offset": 53,
+        "previousOffset": 85,
+        "time": "2026-12-27T10:18:21.760Z"
+      }
     }
   ],
   "poses": [
@@ -345,6 +375,31 @@
           "coxa": -5,
           "femur": -60,
           "tibia": 10
+        }
+      }
+    },
+    {
+      "name": "tucked",
+      "legs": {
+        "1": {
+          "coxa": -4,
+          "femur": -32.8,
+          "tibia": -7.4
+        },
+        "2": {
+          "coxa": -4,
+          "femur": -32.8,
+          "tibia": -7.4
+        },
+        "3": {
+          "coxa": -6,
+          "femur": -45.2,
+          "tibia": -6.8
+        },
+        "4": {
+          "coxa": -6,
+          "femur": -45.2,
+          "tibia": -6.8
         }
       }
     }

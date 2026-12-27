@@ -1,0 +1,7 @@
+base=tucked
+speed=0.1
+gait=clean
+symmetry=0.0
+mirror=True
+beat=0.0
+tough=True

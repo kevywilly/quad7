@@ -1,0 +1,38 @@
+02:06:42 Fine-tuning a copy of clean-5 (model.zip, 11.11M steps) at learning rate 0.0001
+02:06:42 Training clean-6: base stand, gait clean + mirror + beat 1.8/s, 6.0M steps, target 150 mm/s, 10 envs
+02:07:02  11.35M steps · return   985.1 · episode 10.0 s · noise 0.09
+02:07:22  11.56M steps · return  1034.0 · episode 10.0 s · noise 0.08
+02:07:42  11.76M steps · return  1048.9 · episode 10.0 s · noise 0.08
+02:08:02  11.96M steps · return  1092.1 · episode 10.0 s · noise 0.07
+02:08:22  12.16M steps · return  1127.7 · episode 10.0 s · noise 0.07
+02:08:42  12.36M steps · return  1161.4 · episode 10.0 s · noise 0.06
+02:09:02  12.55M steps · return  1190.1 · episode 10.0 s · noise 0.06
+02:09:22  12.74M steps · return  1229.7 · episode 10.0 s · noise 0.05
+02:09:42    without noise: mm/s 163 180 167 147, falls 0/4, last lift FL FR RL RR 28 26 12 12 mm | pay +1.87 quality +0.64 straight -0.22 level -0.17 slide -0.71 hop -0.10 jitter -0.20 lift -1.33 power -0.08
+02:09:42  12.93M steps · return  1266.1 · episode 10.0 s · noise 0.05
+02:10:02  13.12M steps · return  1320.6 · episode 10.0 s · noise 0.04
+02:10:22  13.31M steps · return  1346.7 · episode 10.0 s · noise 0.04
+02:10:42  13.50M steps · return  1374.1 · episode 10.0 s · noise 0.04
+02:11:02  13.67M steps · return  1389.4 · episode 10.0 s · noise 0.04
+02:11:22  13.85M steps · return  1423.0 · episode 10.0 s · noise 0.03
+02:11:42  14.03M steps · return  1439.2 · episode 10.0 s · noise 0.03
+02:12:02  14.21M steps · return  1472.6 · episode 10.0 s · noise 0.03
+02:12:22  14.40M steps · return  1493.9 · episode 10.0 s · noise 0.03
+02:12:43    without noise: mm/s 166 184 170 154, falls 0/4, last lift FL FR RL RR 25 22 20 20 mm | pay +2.30 quality +0.78 straight -0.11 level -0.13 slide -0.45 hop -0.10 jitter -0.18 lift -0.47 power -0.08
+02:12:43  14.58M steps · return  1517.1 · episode 10.0 s · noise 0.02
+02:13:03  14.77M steps · return  1531.9 · episode 10.0 s · noise 0.02
+02:13:23  14.95M steps · return  1566.4 · episode 10.0 s · noise 0.02
+02:13:43  15.13M steps · return  1573.3 · episode 10.0 s · noise 0.02
+02:14:03  15.32M steps · return  1565.8 · episode 10.0 s · noise 0.02
+02:14:23  15.50M steps · return  1583.6 · episode 10.0 s · noise 0.02
+02:14:43  15.68M steps · return  1579.9 · episode 10.0 s · noise 0.02
+02:15:03  15.86M steps · return  1588.4 · episode 10.0 s · noise 0.02
+02:15:23  16.04M steps · return  1588.8 · episode 10.0 s · noise 0.02
+02:15:43    without noise: mm/s 162 178 164 149, falls 0/4, last lift FL FR RL RR 24 22 21 20 mm | pay +2.31 quality +0.79 straight -0.13 level -0.12 slide -0.44 hop -0.09 jitter -0.18 lift -0.44 power -0.08
+02:15:43  16.23M steps · return  1573.2 · episode 10.0 s · noise 0.02
+02:16:03  16.41M steps · return  1583.1 · episode 10.0 s · noise 0.02
+02:16:23  16.59M steps · return  1590.0 · episode 10.0 s · noise 0.02
+02:16:43  16.75M steps · return  1581.3 · episode 10.0 s · noise 0.02
+02:17:03  16.93M steps · return  1596.3 · episode 10.0 s · noise 0.02
+02:17:23  17.10M steps · return  1584.1 · episode 10.0 s · noise 0.02
+02:17:24 Saved at 17.11M steps. Watch it: mjpython sim/play.py clean-6

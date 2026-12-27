@@ -37,6 +37,7 @@ const tables = amps.map((a) =>
       stepLength: params.stepLength * a,
       stepHeight: params.stepHeight * a,
       press: params.press * a,
+      turn: params.turn * a,
       bodyShift: params.bodyShift * a,
     });
     if (problems.length) throw new Error(problems.join('; '));

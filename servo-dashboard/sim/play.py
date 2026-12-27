@@ -46,6 +46,14 @@ def load(d, files):
             s.get("gait", "free"), sym_weight(s.get("symmetry")))
 
 
+def beat(d):
+    return float(dict(l.split("=") for l in (d / "settings.txt").read_text().split()).get("beat", 0))
+
+
+def tough(d):
+    return "tough=True" in (d / "settings.txt").read_text().split()
+
+
 def label(files):
     """'1.40M steps' for a checkpoint, 'finished' for the saved model."""
     if files[0].name == "model.zip":
@@ -87,12 +95,15 @@ def main():
     print(f"{d.name}: base {base}, gait {gait}, target {speed * 1000:.0f} mm/s · {files[0].name}", flush=True)
 
     if args.headless:
-        env = QuadEnv(base=base, target_speed=speed, gait=gait, symmetry=sym, randomize=True)
+        env = QuadEnv(base=base, target_speed=speed, gait=gait, symmetry=sym, randomize=True, beat=beat(d), tough=tough(d))
         print("policy:     ", score(env, lambda o: act(model, norm, o)))
         print(f"plain {base}:", score(env, lambda o: np.zeros(12)))
         return
 
-    env = QuadEnv(base=base, target_speed=speed, gait=gait, symmetry=sym, randomize=False, episode_s=1e9)
+    env = QuadEnv(base=base, target_speed=speed, gait=gait, symmetry=sym, randomize=False, beat=beat(d), episode_s=1e9)
+    # the body box is only a stand-in for an open frame, and the legs pass through it: draw it see-through
+    box = env.model.geom("body").id
+    env.model.geom_matid[box], env.model.geom_rgba[box] = -1, (0.6, 0.65, 0.7, 0.25)
     obs, _ = env.reset(seed=0)
     checked, shown, falls = time.time(), 0.0, 0
     with mujoco.viewer.launch_passive(env.model, env.data) as viewer:

@@ -1,0 +1,56 @@
+04:21:19 Training tucked-1: base tucked, gait clean + mirror + tough, 6.0M steps, target 100 mm/s, 10 envs
+04:21:39   0.07M steps · return   553.8 · episode  8.9 s · noise 0.19
+04:21:59   0.15M steps · return   665.3 · episode  9.3 s · noise 0.18
+04:22:19   0.22M steps · return   741.4 · episode  9.6 s · noise 0.18
+04:22:39   0.33M steps · return   823.1 · episode  9.9 s · noise 0.17
+04:22:59   0.45M steps · return   915.9 · episode 10.0 s · noise 0.16
+04:23:19   0.56M steps · return   952.7 · episode  9.9 s · noise 0.14
+04:23:39   0.68M steps · return  1015.0 · episode  9.9 s · noise 0.14
+04:23:59   0.78M steps · return  1051.5 · episode 10.0 s · noise 0.13
+04:24:20    without noise: mm/s 114 125 124 127, falls 0/4, last lift FL FR RL RR 32 26 30 25 mm | pay +1.74 quality +0.61 tuck +1.00 straight -0.42 level -0.16 slide -0.45 hop -0.02 jitter -0.26 lift -0.54 land -0.94 fast -0.37 power -0.09
+04:24:20   0.89M steps · return  1082.9 · episode 10.0 s · noise 0.12
+04:24:40   1.00M steps · return  1122.1 · episode 10.0 s · noise 0.11
+04:25:00   1.12M steps · return  1155.8 · episode 10.0 s · noise 0.11
+04:25:20   1.23M steps · return  1172.8 · episode 10.0 s · noise 0.10
+04:25:40   1.34M steps · return  1194.6 · episode 10.0 s · noise 0.09
+04:26:00   1.45M steps · return  1222.1 · episode 10.0 s · noise 0.09
+04:26:20   1.55M steps · return  1240.6 · episode 10.0 s · noise 0.08
+04:26:40   1.66M steps · return  1251.8 · episode 10.0 s · noise 0.08
+04:27:00   1.78M steps · return  1266.5 · episode 10.0 s · noise 0.07
+04:27:21    without noise: mm/s 103 132 127 129, falls 0/4, last lift FL FR RL RR 35 29 27 22 mm | pay +1.70 quality +0.60 tuck +1.00 straight -0.59 level -0.17 slide -0.42 hop -0.01 jitter -0.24 lift -0.55 land -1.02 fast -0.38 power -0.08
+04:27:21   1.90M steps · return  1284.1 · episode 10.0 s · noise 0.07
+04:27:41   2.02M steps · return  1293.7 · episode 10.0 s · noise 0.06
+04:28:01   2.14M steps · return  1308.2 · episode 10.0 s · noise 0.06
+04:28:21   2.27M steps · return  1316.9 · episode 10.0 s · noise 0.05
+04:28:41   2.39M steps · return  1336.4 · episode 10.0 s · noise 0.05
+04:29:01   2.51M steps · return  1343.3 · episode 10.0 s · noise 0.05
+04:29:21   2.63M steps · return  1349.8 · episode 10.0 s · noise 0.04
+04:29:41   2.76M steps · return  1361.5 · episode 10.0 s · noise 0.04
+04:30:01   2.89M steps · return  1369.9 · episode 10.0 s · noise 0.04
+04:30:22    without noise: mm/s 118 125 125 130, falls 0/4, last lift FL FR RL RR 36 34 23 21 mm | pay +1.81 quality +0.62 tuck +1.00 straight -0.25 level -0.13 slide -0.39 hop -0.01 jitter -0.22 lift -0.54 land -0.92 fast -0.36 power -0.08
+04:30:22   3.02M steps · return  1365.9 · episode 10.0 s · noise 0.04
+04:30:42   3.15M steps · return  1371.9 · episode 10.0 s · noise 0.03
+04:31:02   3.27M steps · return  1376.1 · episode 10.0 s · noise 0.03
+04:31:22   3.39M steps · return  1384.7 · episode 10.0 s · noise 0.03
+04:31:42   3.52M steps · return  1383.7 · episode 10.0 s · noise 0.03
+04:32:02   3.64M steps · return  1392.7 · episode 10.0 s · noise 0.02
+04:32:22   3.76M steps · return  1391.1 · episode 10.0 s · noise 0.02
+04:32:42   3.88M steps · return  1394.3 · episode 10.0 s · noise 0.02
+04:33:02   4.00M steps · return  1401.2 · episode 10.0 s · noise 0.02
+04:33:23    without noise: mm/s 126 122 125 127, falls 0/4, last lift FL FR RL RR 36 35 21 21 mm | pay +1.82 quality +0.63 tuck +1.00 straight -0.24 level -0.14 slide -0.41 hop -0.01 jitter -0.22 lift -0.56 land -0.87 fast -0.36 power -0.08
+04:33:23   4.12M steps · return  1395.4 · episode 10.0 s · noise 0.02
+04:33:43   4.24M steps · return  1391.7 · episode 10.0 s · noise 0.02
+04:34:03   4.36M steps · return  1399.5 · episode 10.0 s · noise 0.02
+04:34:23   4.49M steps · return  1397.6 · episode 10.0 s · noise 0.02
+04:34:43   4.61M steps · return  1389.1 · episode 10.0 s · noise 0.02
+04:35:03   4.74M steps · return  1381.6 · episode 10.0 s · noise 0.02
+04:35:23   4.88M steps · return  1395.7 · episode 10.0 s · noise 0.02
+04:35:43   5.03M steps · return  1395.8 · episode 10.0 s · noise 0.02
+04:36:03   5.18M steps · return  1392.3 · episode 10.0 s · noise 0.02
+04:36:23    without noise: mm/s 112 128 128 132, falls 0/4, last lift FL FR RL RR 35 33 23 22 mm | pay +1.77 quality +0.61 tuck +1.00 straight -0.39 level -0.14 slide -0.41 hop -0.01 jitter -0.22 lift -0.57 land -0.88 fast -0.39 power -0.08
+04:36:23   5.35M steps · return  1391.5 · episode 10.0 s · noise 0.02
+04:36:43   5.51M steps · return  1386.3 · episode 10.0 s · noise 0.02
+04:37:03   5.66M steps · return  1389.4 · episode 10.0 s · noise 0.02
+04:37:23   5.82M steps · return  1388.0 · episode 10.0 s · noise 0.02
+04:37:43   5.98M steps · return  1393.2 · episode 10.0 s · noise 0.02
+04:37:46 Saved at 6.00M steps. Watch it: mjpython sim/play.py tucked-1

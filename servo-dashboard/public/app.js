@@ -654,7 +654,7 @@ function initPoses() {
 
 // ---------- gait ----------
 
-const GAIT_LABELS = { stepLength: 'Step length', stepHeight: 'Step height', period: 'Cycle time', duty: 'Ground time', press: 'Press', snap: 'Snap', bodyShift: 'Body shift' };
+const GAIT_LABELS = { stepLength: 'Step length', stepHeight: 'Step height', period: 'Cycle time', duty: 'Ground time', press: 'Press', snap: 'Snap', reach: 'Reach', turn: 'Turn', bodyShift: 'Body shift' };
 const GAIT_STATES = { stopped: 'stopped', starting: 'going to stand', running: 'trotting', stopping: 'stopping' };
 let gaitSendTimer;
 

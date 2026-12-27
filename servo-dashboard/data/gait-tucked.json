@@ -1,0 +1,12 @@
+{
+  "pose": "tucked",
+  "params": {
+    "stepLength": 51,
+    "stepHeight": 27,
+    "period": 0.8,
+    "duty": 0.58,
+    "press": 0,
+    "snap": 0.05,
+    "bodyShift": 0
+  }
+}

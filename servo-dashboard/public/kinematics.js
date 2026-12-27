@@ -241,13 +241,17 @@ export function legIK(robot, leg, foot) {
 //  - press: at the end of stance, while all four feet are down (the other pair has just landed),
 //    the foot pushes down a little, tipping weight onto the other pair before it lifts.
 //  - snap: moves the top of the lift earlier. 0 is an even cycloid arch, 1 rises fast and lands
-//    gently. The foot leaves and meets the ground with no vertical speed either way.
+//    gently.
+//  - reach: how soon the foot moves forward. 0 lifts first, then swings forward, then lands; 1 moves
+//    forward from the moment it lifts. The foot leaves and meets the ground with no vertical speed either way.
 // Swing time = period × (1 − duty); keep it long enough for the servos (see trotJointSpeed).
+//
+// turn steers: the right feet step this much longer and the left feet this much shorter, so + turns left.
 //
 // bodyShift moves the body forward (+) or back (−) over the feet, by moving every foot the other
 // way. Use it to put the center of gravity over the middle of the feet.
 
-export const TROT_DEFAULTS = { stepLength: 20, stepHeight: 30, period: 1.6, duty: 0.7, press: 3, snap: 0.3, bodyShift: 0 };
+export const TROT_DEFAULTS = { stepLength: 20, stepHeight: 30, period: 1.6, duty: 0.7, press: 3, snap: 0.3, reach: 0, turn: 0, bodyShift: 0 };
 export const TROT_RANGES = {
   stepLength: { min: -60, max: 60, step: 1, unit: 'mm', help: 'negative walks backward' },
   stepHeight: { min: 0, max: 50, step: 1, unit: 'mm' },
@@ -255,13 +259,15 @@ export const TROT_RANGES = {
   duty: { min: 0.5, max: 0.85, step: 0.01, unit: '', help: 'share of the cycle each foot is down' },
   press: { min: 0, max: 8, step: 0.5, unit: 'mm', help: 'push down before lifting' },
   snap: { min: 0, max: 1, step: 0.05, unit: '', help: '0 even arch, 1 fast lift' },
+  reach: { min: 0, max: 1, step: 0.05, unit: '', help: '0 lift then swing, 1 swing right away' },
+  turn: { min: -20, max: 20, step: 0.5, unit: 'mm', help: '+ steers left, − steers right' },
   bodyShift: { min: -40, max: 40, step: 1, unit: 'mm', help: 'body over the feet, − moves weight back' },
 };
 
 const trotPhaseOffset = (leg) => ((leg.end === 'front') === (leg.side === 'left') ? 0 : 0.5);
 
 // Foot offset (dx forward, dz up) from the stand position at gait phase p (0..1).
-export function trotFootOffset(p, stepLength, stepHeight, duty = 0.5, press = 0, snap = 0) {
+export function trotFootOffset(p, stepLength, stepHeight, duty = 0.5, press = 0, snap = 0, reach = 0) {
   p = ((p % 1) + 1) % 1;
   const cyc = (t) => (1 - Math.cos(2 * Math.PI * t)) / 2;               // 0 → 1 → 0, flat at both ends
   if (p < duty) {                                                       // stance: front → back
@@ -271,19 +277,21 @@ export function trotFootOffset(p, stepLength, stepHeight, duty = 0.5, press = 0,
   }
   const u = (p - duty) / (1 - duty);                                    // swing: back → front
   const w = 1 - (1 - u) ** (1 + snap);                                  // warped time: top comes earlier
-  return { dx: stepLength * (u - Math.sin(2 * Math.PI * u) / (2 * Math.PI) - 0.5), dz: stepHeight * cyc(w) };
+  const late = u - Math.sin(2 * Math.PI * u) / (2 * Math.PI);          // slow at both ends
+  const early = Math.sin((Math.PI / 2) * u);                            // fast from the start, slow at landing
+  return { dx: stepLength * ((1 - reach) * late + reach * early - 0.5), dz: stepHeight * cyc(w) };
 }
 
 // Joint angles for every leg at gait phase p, starting from a stand pose's joint angles.
 // Returns { legs, problems }.
-export function trotPose(robot, standLegs, p, { stepLength, stepHeight, duty, press = 0, snap = 0, bodyShift = 0 }) {
+export function trotPose(robot, standLegs, p, { stepLength, stepHeight, duty, press = 0, snap = 0, reach = 0, turn = 0, bodyShift = 0 }) {
   const legs = {};
   const problems = [];
   for (const leg of robot.legs) {
     const q0 = standLegs[leg.n];
     if (!q0) continue;
     const home = legFK(robot, leg, q0).plane.foot;
-    const o = trotFootOffset(p + trotPhaseOffset(leg), stepLength, stepHeight, duty, press, snap);
+    const o = trotFootOffset(p + trotPhaseOffset(leg), stepLength + (leg.side === 'right' ? turn : -turn), stepHeight, duty, press, snap, reach);
     const q = legIK(robot, leg, { x: home.x + o.dx - bodyShift, y: home.y, z: home.z + o.dz });
     if (!q) {
       problems.push(`${leg.name}: foot out of reach`);

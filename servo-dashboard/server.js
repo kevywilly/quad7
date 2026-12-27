@@ -4,6 +4,7 @@
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import os from 'node:os';
 import { exec } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
@@ -393,6 +394,8 @@ async function runGait() {
       duty: gait.params.duty,
       press: gait.params.press * amp,
       snap: gait.params.snap,
+      reach: gait.params.reach,
+      turn: gait.params.turn * amp,
       bodyShift: gait.params.bodyShift * amp,
     });
     const { targets, problems: limits } = poseToTargets(robot, legs);
@@ -438,7 +441,7 @@ async function startGait(params, pose = gait.pose) {
       await settle(moved, 4000);
       if (!gait.stopRequested && !gait.abort) {
         setGaitState('running');
-        log(`Trot: step ${gait.params.stepLength} mm, height ${gait.params.stepHeight} mm, ${gait.params.period} s cycle, ground time ${gait.params.duty}, press ${gait.params.press} mm, snap ${gait.params.snap}, body shift ${gait.params.bodyShift} mm`);
+        log(`Trot: step ${gait.params.stepLength} mm, height ${gait.params.stepHeight} mm, ${gait.params.period} s cycle, ground time ${gait.params.duty}, press ${gait.params.press} mm, snap ${gait.params.snap}, reach ${gait.params.reach}, turn ${gait.params.turn} mm, body shift ${gait.params.bodyShift} mm`);
         const sp = trotJointSpeed(robot, stand, gait.params);
         if (sp.peak > sp.servoMax * 0.75) log(`Trot needs joints up to ${sp.peak.toFixed(0)}°/s; the servos manage about ${sp.servoMax.toFixed(0)}°/s unloaded, so the feet won't reach full height. Use a longer cycle or lower ground time.`, 'warn');
         await runGait();
@@ -819,7 +822,7 @@ bus.on('close', () => {
 });
 bus.on('error', (e) => log(`Serial error: ${e.message}`, 'error'));
 
-const host = '127.0.0.1';
+const host = config.httpHost || '127.0.0.1';   // "::" = every network interface, IPv4 and IPv6
 const port = Number(process.env.PORT) || config.httpPort;
 server.on('error', (e) => {
   if (e.code === 'EADDRINUSE') {
@@ -829,8 +832,9 @@ server.on('error', (e) => {
   throw e;
 });
 server.listen(port, host, () => {
-  const url = `http://${host}:${port}`;
+  const url = `http://127.0.0.1:${port}`;
   console.log(`Servo dashboard: ${url}`);
+  if (host === '::' || host === '0.0.0.0') console.log(`On the network: http://${os.hostname()}.local:${port}`);
   if (!process.env.NO_OPEN && process.platform === 'darwin') exec(`open ${url}`);
 });
 

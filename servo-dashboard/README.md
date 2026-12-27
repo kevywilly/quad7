@@ -13,6 +13,8 @@ npm start
 
 On macOS this opens the dashboard at http://127.0.0.1:8080. On other systems, open that address yourself.
 
+`"httpHost": "::"` in `config.json` opens the dashboard to your network, so another computer can use it at e.g. http://orin1.local:8080. There is no password: anyone on the network can move the robot. Set it to `"127.0.0.1"` to allow only the machine it runs on.
+
 Only one program can use the serial port at a time. Stop the dashboard (Ctrl+C) before you run the Python scripts, and close the Python scripts before you start the dashboard.
 
 ## Files your robot software uses
@@ -51,6 +53,8 @@ Only one program can use the serial port at a time. Stop the dashboard (Ctrl+C) 
   - ground time: share of the cycle each foot is down; above 0.5 all four feet are down for part of each step, which stops the side-to-side roll
   - press: how far the foot pushes down just before lifting, while all four feet are down, to tip weight onto the other pair
   - snap: 0 lifts in an even arch, 1 lifts fast and lands gently
+  - reach: 0 lifts the foot first and then swings it forward, 1 swings it forward from the moment it lifts
+  - turn: steers by making one side's steps longer than the other's; + turns left. Use it to cancel a drift
   - body shift: moves the body forward (+) or back (−) over the feet, to center the weight. It eases in and out with the steps, so the trot still starts and ends in the start pose.
 
   The panel shows the joint speed the settings need next to what the servos can do (`servoSpec` in robot.json). If it's red the feet won't reach full height: lengthen the cycle, lower the ground time or lower the snap. While trotting, the log reports commanded vs measured foot lift every few seconds. The foot path and leg IK are in `public/kinematics.js`.
@@ -100,7 +104,8 @@ On its own a from-scratch run tends to find a lazy answer: standing still, or sh
 
 - `--gait trot` (default): diagonal pairs, with the dashboard trot's cycle time and ground time.
 - `--gait walk`: one foot at a time (rear left, front left, rear right, front right), each down 75% of the cycle.
-- `--gait free`: no pattern; anything that walks forward.
+- `--gait free`: no pattern, but it is still rewarded for lifting its feet, long steps, tucked hips and a level body.
+- `--gait clean`: says what the walk must be like, not how to do it: forward, straight, level, no sliding feet, no jitter, no hopping, low power, and every foot clearing 20 mm and landing softly, feet staying under the body on average, no faster than asked (faults are not charged directly, since that teaches it to freeze; they reduce what forward speed pays). Random movement starts large, so it falls a lot early on, and fades out over the first 8M steps (`--from` starts smaller and fades over 4M) so the walk has to stand on its own. Standing still for 3 s ends the attempt and costs more than a fall. No foot pattern. It is always on `--base stand` with the `--mirror` network, the network senses a steady beat (`--beat`, 1.8 a second, 0 for none) that nothing rewards it for following, and every training episode carries a random load of up to 0.5 kg. `--base tucked` starts from the trot in `data/gait-tucked.json` instead of nothing, scored the same way, and learns corrections on top. `--tough` adds random shoves and sensor errors to training. The Gait tab only sets the start pose. The speed is a ceiling to aim for, e.g. `--speed 0.15`. Every 3 minutes the log shows a `without noise` line: four attempts as the robot would run it: their speeds, foot lift, and what its speed earned per tick, the quality (0.2-1) and tuck (0-1, how well the feet stay under the body) that scaled it, and the size of each fault.
 
 `--symmetry` adds a reward for each left leg doing what its right partner did half a cycle earlier, which stops a lopsided gait (one weak or dragging leg). It works with the trot and the walk. Give it a weight for how strongly: `--symmetry` alone is 2, `--symmetry 10` is five times that.
 
@@ -145,7 +150,7 @@ Each run is saved in its own folder, `sim/runs/<name>/`: `model.zip` and `normal
 
 ## Configure the dashboard
 
-`config.json` holds the dashboard settings: `serialPort`, `baudRate`, `scanMaxId`, `defaultSpeed`, `defaultAcc`, `pollIntervalMs` and `httpPort`. You can also set the `PORT` environment variable.
+`config.json` holds the dashboard settings: `serialPort`, `baudRate`, `scanMaxId`, `defaultSpeed`, `defaultAcc`, `pollIntervalMs`, `httpHost` and `httpPort`. You can also set the `PORT` environment variable.
 
 ## Code
 

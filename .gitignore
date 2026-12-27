@@ -13,8 +13,14 @@ __pycache__/
 
 # training runs: only the kept models are tracked
 servo-dashboard/sim/runs/*
+!servo-dashboard/sim/runs/clean-6/
+!servo-dashboard/sim/runs/clean-10/
+!servo-dashboard/sim/runs/tucked-1/
 !servo-dashboard/sim/runs/stand-12c/
 !servo-dashboard/sim/runs/trot-3/
+servo-dashboard/sim/runs/clean-6/*
+servo-dashboard/sim/runs/clean-10/*
+servo-dashboard/sim/runs/tucked-1/*
 servo-dashboard/sim/runs/stand-12c/*
 servo-dashboard/sim/runs/trot-3/*
 !servo-dashboard/sim/runs/*/model.zip

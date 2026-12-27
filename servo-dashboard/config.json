@@ -1,6 +1,7 @@
 {
+  "httpHost": "::",
   "httpPort": 8080,
-  "serialPort": "/dev/cu.usbmodem5B8E1130951",
+  "serialPort": "/dev/ttyACM0",
   "baudRate": 1000000,
   "scanMaxId": 50,
   "pollIntervalMs": 100,
