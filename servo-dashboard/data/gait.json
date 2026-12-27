@@ -1,0 +1,12 @@
+{
+  "pose": "stand",
+  "params": {
+    "stepLength": 30,
+    "stepHeight": 30,
+    "period": 1.8,
+    "duty": 0.7,
+    "press": 3,
+    "snap": 0.3,
+    "bodyShift": 0
+  }
+}

@@ -1,0 +1,146 @@
+<!-- Generated from robot.json by servo-dashboard. Edit robot.json, not this file. -->
+<!-- Joint angles match robot.json (radians here). Keyframes are the poses. Run: sim/trot.py -->
+<mujoco model="quad2027">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.002" integrator="implicitfast"/>
+
+  <default>
+    <joint damping="0.08" armature="0.005" frictionloss="0.02"/>
+    <!-- robot geoms touch the floor but not each other -->
+    <geom contype="2" conaffinity="1" condim="3" friction="0.8 0.02 0.001"/>
+    <default class="visual"><geom contype="0" conaffinity="0" group="1"/></default>
+  </default>
+
+  <visual><headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3"/></visual>
+
+  <asset>
+    <texture name="grid" type="2d" builtin="checker" rgb1="0.16 0.17 0.18" rgb2="0.22 0.23 0.24" width="512" height="512"/>
+    <material name="grid" texture="grid" texrepeat="8 8" reflectance="0.1"/>
+    <material name="body" rgba="0.2 0.22 0.24 1"/>
+    <material name="link" rgba="1 0.69 0.13 1"/>
+    <material name="foot" rgba="0.1 0.1 0.1 1"/>
+    <material name="payload" rgba="0.48 0.65 0.79 0.9"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0 0 2" dir="0 0 -1" directional="true"/>
+    <geom name="floor" type="plane" size="0 0 0.05" material="grid" contype="1" conaffinity="2"/>
+    <body name="base_link" pos="0 0 0.3">
+      <freejoint name="root"/>
+      <inertial pos="0.0091 -0.0002 -0.0058" mass="0.519" diaginertia="2.0382e-3 5.1868e-3 6.2713e-3"/>
+      <geom name="body" type="box" pos="0.0091 -0.0002 -0.0058" size="0.165 0.095 0.0525" material="body"/>
+      <site name="imu" pos="0 0 0" size="0.005"/>
+      <body name="payload_Jetson" pos="-0.0592 0 0.0255">
+        <inertial pos="0 0 0" mass="0.173" diaginertia="5.7667e-5 5.7667e-5 1.0380e-4"/>
+        <geom class="visual" type="box" size="0.03 0.03 0.01" material="payload"/>
+      </body>
+      <body name="payload_Battery" pos="-0.1537 0 0.0235">
+        <inertial pos="0 0 0" mass="0.138" diaginertia="4.6000e-5 4.6000e-5 8.2800e-5"/>
+        <geom class="visual" type="box" size="0.03 0.03 0.01" material="payload"/>
+      </body>
+      <body name="payload_Buck_converter" pos="-0.0623 0.0001 -0.0008">
+        <inertial pos="0 0 0" mass="0.089" diaginertia="2.9667e-5 2.9667e-5 5.3400e-5"/>
+        <geom class="visual" type="box" size="0.03 0.03 0.01" material="payload"/>
+      </body>
+      <body name="payload_Serial_adapter" pos="0.0209 0 0.0007">
+        <inertial pos="0 0 0" mass="0.05" diaginertia="1.6667e-5 1.6667e-5 3.0000e-5"/>
+        <geom class="visual" type="box" size="0.03 0.03 0.01" material="payload"/>
+      </body>
+      <!-- Front left -->
+      <body name="fl_coxa" pos="0.1357 0.0822 0">
+        <joint name="fl_coxa_joint" axis="1 0 0" range="-0.5236 0.5236"/>
+        <inertial pos="-0.0235 0.00785 0" mass="0.075" diaginertia="3.2000e-6 1.5406e-5 1.5406e-5"/>
+        <geom type="capsule" fromto="0 0 0 -0.047 0.0157 0" size="0.008" material="link"/>
+        <body name="fl_femur" pos="-0.047 0.0157 0">
+          <joint name="fl_femur_joint" axis="0 1 0" range="-1.5708 1.5708"/>
+          <inertial pos="-0.0488 0 0" mass="0.103" diaginertia="4.3947e-6 8.3960e-5 8.3960e-5"/>
+          <geom type="capsule" fromto="0 0 0 -0.0976 0 0" size="0.008" material="link"/>
+          <body name="fl_tibia" pos="-0.0976 0 0">
+            <joint name="fl_tibia_joint" axis="0 1 0" range="-1.22173 1.22173"/>
+            <inertial pos="0 0 -0.05505" mass="0.032" diaginertia="3.3008e-5 3.3008e-5 1.3653e-6"/>
+            <geom type="capsule" fromto="0 0 0 0 0 -0.1101" size="0.008" material="link"/>
+            <geom name="fl_foot" type="sphere" pos="0 0 -0.1101" size="0.011" friction="1 0.02 0.001" material="foot"/>
+            <site name="fl_foot" pos="0 0 -0.1101" size="0.004"/>
+          </body>
+        </body>
+      </body>
+      <!-- Front right -->
+      <body name="fr_coxa" pos="0.1357 -0.0822 0">
+        <joint name="fr_coxa_joint" axis="-1 0 0" range="-0.5236 0.5236"/>
+        <inertial pos="-0.0235 -0.00785 0" mass="0.075" diaginertia="3.2000e-6 1.5406e-5 1.5406e-5"/>
+        <geom type="capsule" fromto="0 0 0 -0.047 -0.0157 0" size="0.008" material="link"/>
+        <body name="fr_femur" pos="-0.047 -0.0157 0">
+          <joint name="fr_femur_joint" axis="0 1 0" range="-1.5708 1.5708"/>
+          <inertial pos="-0.0488 0 0" mass="0.103" diaginertia="4.3947e-6 8.3960e-5 8.3960e-5"/>
+          <geom type="capsule" fromto="0 0 0 -0.0976 0 0" size="0.008" material="link"/>
+          <body name="fr_tibia" pos="-0.0976 0 0">
+            <joint name="fr_tibia_joint" axis="0 1 0" range="-1.22173 1.22173"/>
+            <inertial pos="0 0 -0.05505" mass="0.032" diaginertia="3.3008e-5 3.3008e-5 1.3653e-6"/>
+            <geom type="capsule" fromto="0 0 0 0 0 -0.1101" size="0.008" material="link"/>
+            <geom name="fr_foot" type="sphere" pos="0 0 -0.1101" size="0.011" friction="1 0.02 0.001" material="foot"/>
+            <site name="fr_foot" pos="0 0 -0.1101" size="0.004"/>
+          </body>
+        </body>
+      </body>
+      <!-- Rear left -->
+      <body name="rl_coxa" pos="-0.1357 0.0822 0">
+        <joint name="rl_coxa_joint" axis="1 0 0" range="-0.5236 0.5236"/>
+        <inertial pos="-0.0235 0.00785 0" mass="0.075" diaginertia="3.2000e-6 1.5406e-5 1.5406e-5"/>
+        <geom type="capsule" fromto="0 0 0 -0.047 0.0157 0" size="0.008" material="link"/>
+        <body name="rl_femur" pos="-0.047 0.0157 0">
+          <joint name="rl_femur_joint" axis="0 1 0" range="-1.5708 1.5708"/>
+          <inertial pos="-0.0488 0 0" mass="0.103" diaginertia="4.3947e-6 8.3960e-5 8.3960e-5"/>
+          <geom type="capsule" fromto="0 0 0 -0.0976 0 0" size="0.008" material="link"/>
+          <body name="rl_tibia" pos="-0.0976 0 0">
+            <joint name="rl_tibia_joint" axis="0 1 0" range="-1.22173 1.22173"/>
+            <inertial pos="0 0 -0.05505" mass="0.032" diaginertia="3.3008e-5 3.3008e-5 1.3653e-6"/>
+            <geom type="capsule" fromto="0 0 0 0 0 -0.1101" size="0.008" material="link"/>
+            <geom name="rl_foot" type="sphere" pos="0 0 -0.1101" size="0.011" friction="1 0.02 0.001" material="foot"/>
+            <site name="rl_foot" pos="0 0 -0.1101" size="0.004"/>
+          </body>
+        </body>
+      </body>
+      <!-- Rear right -->
+      <body name="rr_coxa" pos="-0.1357 -0.0822 0">
+        <joint name="rr_coxa_joint" axis="-1 0 0" range="-0.5236 0.5236"/>
+        <inertial pos="-0.0235 -0.00785 0" mass="0.075" diaginertia="3.2000e-6 1.5406e-5 1.5406e-5"/>
+        <geom type="capsule" fromto="0 0 0 -0.047 -0.0157 0" size="0.008" material="link"/>
+        <body name="rr_femur" pos="-0.047 -0.0157 0">
+          <joint name="rr_femur_joint" axis="0 1 0" range="-1.5708 1.5708"/>
+          <inertial pos="-0.0488 0 0" mass="0.103" diaginertia="4.3947e-6 8.3960e-5 8.3960e-5"/>
+          <geom type="capsule" fromto="0 0 0 -0.0976 0 0" size="0.008" material="link"/>
+          <body name="rr_tibia" pos="-0.0976 0 0">
+            <joint name="rr_tibia_joint" axis="0 1 0" range="-1.22173 1.22173"/>
+            <inertial pos="0 0 -0.05505" mass="0.032" diaginertia="3.3008e-5 3.3008e-5 1.3653e-6"/>
+            <geom type="capsule" fromto="0 0 0 0 0 -0.1101" size="0.008" material="link"/>
+            <geom name="rr_foot" type="sphere" pos="0 0 -0.1101" size="0.011" friction="1 0.02 0.001" material="foot"/>
+            <site name="rr_foot" pos="0 0 -0.1101" size="0.004"/>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <position name="fl_coxa" joint="fl_coxa_joint" kp="20.77" forcerange="-2.9 2.9" inheritrange="1"/>
+    <position name="fl_femur" joint="fl_femur_joint" kp="20.77" forcerange="-2.9 2.9" inheritrange="1"/>
+    <position name="fl_tibia" joint="fl_tibia_joint" kp="20.77" forcerange="-2.9 2.9" inheritrange="1"/>
+    <position name="fr_coxa" joint="fr_coxa_joint" kp="20.77" forcerange="-2.9 2.9" inheritrange="1"/>
+    <position name="fr_femur" joint="fr_femur_joint" kp="20.77" forcerange="-2.9 2.9" inheritrange="1"/>
+    <position name="fr_tibia" joint="fr_tibia_joint" kp="20.77" forcerange="-2.9 2.9" inheritrange="1"/>
+    <position name="rl_coxa" joint="rl_coxa_joint" kp="20.77" forcerange="-2.9 2.9" inheritrange="1"/>
+    <position name="rl_femur" joint="rl_femur_joint" kp="20.77" forcerange="-2.9 2.9" inheritrange="1"/>
+    <position name="rl_tibia" joint="rl_tibia_joint" kp="20.77" forcerange="-2.9 2.9" inheritrange="1"/>
+    <position name="rr_coxa" joint="rr_coxa_joint" kp="20.77" forcerange="-2.9 2.9" inheritrange="1"/>
+    <position name="rr_femur" joint="rr_femur_joint" kp="20.77" forcerange="-2.9 2.9" inheritrange="1"/>
+    <position name="rr_tibia" joint="rr_tibia_joint" kp="20.77" forcerange="-2.9 2.9" inheritrange="1"/>
+  </actuator>
+
+  <keyframe>
+    <key name="zero" qpos="0 0 0.1221 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0" ctrl="0 0 0 0 0 0 0 0 0 0 0 0"/>
+    <key name="stand" qpos="0 0 0.15908 1 0 0 0 0 -0.69813 0 0 -0.69813 0 0 -0.69813 0 0 -0.69813 0" ctrl="0 -0.69813 0 0 -0.69813 0 0 -0.69813 0 0 -0.69813 0"/>
+    <key name="squat" qpos="0 0 0.12972 1 0 0 0 0 -0.34907 -0.34907 0 -0.34907 -0.34907 0 -0.34907 -0.34907 0 -0.34907 -0.34907" ctrl="0 -0.34907 -0.34907 0 -0.34907 -0.34907 0 -0.34907 -0.34907 0 -0.34907 -0.34907"/>
+    <key name="down" qpos="0 0 0.11075 1 0 0 0 -0.08727 -1.0472 -0.40317 -0.08727 -1.0472 -0.40317 -0.08727 -1.0472 -0.40317 -0.08727 -1.0472 -0.40317" ctrl="-0.08727 -1.0472 -0.40317 -0.08727 -1.0472 -0.40317 -0.08727 -1.0472 -0.40317 -0.08727 -1.0472 -0.40317"/>
+    <key name="down dog" qpos="0 0 0.16807 1 0 0 0 -0.08727 -1.0472 -0.40317 -0.08727 -1.0472 -0.40317 -0.08727 -1.0472 0.17453 -0.08727 -1.0472 0.17453" ctrl="-0.08727 -1.0472 -0.40317 -0.08727 -1.0472 -0.40317 -0.08727 -1.0472 0.17453 -0.08727 -1.0472 0.17453"/>
+  </keyframe>
+</mujoco>

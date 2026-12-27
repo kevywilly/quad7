@@ -1,0 +1,9 @@
+# servo scripts
+pyserial==3.5
+# sim and training (servo-dashboard/sim)
+numpy==2.5.5
+mujoco==4.2.0
+gymnasium==1.4.0
+stable_baselines3==2.9.2
+torch==2.16.0
+tensorboard==2.22.0

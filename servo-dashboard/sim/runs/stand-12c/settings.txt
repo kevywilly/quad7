@@ -1,0 +1,6 @@
+base=stand
+speed=0.05
+gait=trot
+symmetry=0.0
+mirror=True
+from=stand-12b

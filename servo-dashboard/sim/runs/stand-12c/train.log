@@ -1,0 +1,23 @@
+03:25:23 Fine-tuning a copy of stand-12b (model.zip, 11.50M steps) at learning rate 0.0001
+03:25:23 Training stand-12c: base stand, gait trot + mirror, 2.0M steps, target 50 mm/s, 10 envs
+03:25:43  11.66M steps · return   337.4 · episode 10.0 s
+03:26:03  11.81M steps · return   354.8 · episode 10.0 s
+03:26:23  11.88M steps · return   352.5 · episode 10.0 s
+03:26:43  11.95M steps · return   347.8 · episode 10.0 s
+03:27:03  12.02M steps · return   364.3 · episode 10.0 s
+03:27:24  12.09M steps · return   360.2 · episode 10.0 s
+03:27:44  12.16M steps · return   370.4 · episode 10.0 s
+03:28:04  12.24M steps · return   369.4 · episode 10.0 s
+03:28:24  12.31M steps · return   377.2 · episode 10.0 s
+03:28:44  12.38M steps · return   376.7 · episode 10.0 s
+03:29:04  12.44M steps · return   390.0 · episode 10.0 s
+03:29:24  12.51M steps · return   390.4 · episode 10.0 s
+03:29:44  12.58M steps · return   386.6 · episode 10.0 s
+03:30:04  12.65M steps · return   386.2 · episode 10.0 s
+03:30:24  12.72M steps · return   389.9 · episode 10.0 s
+03:30:44  12.79M steps · return   386.3 · episode 10.0 s
+03:31:04  12.85M steps · return   389.9 · episode 10.0 s
+03:31:24  12.93M steps · return   380.0 · episode 10.0 s
+03:31:44  13.13M steps · return   384.1 · episode 10.0 s
+03:32:04  13.40M steps · return   398.4 · episode 10.0 s
+03:32:12 Saved at 13.51M steps. Watch it: mjpython sim/play.py stand-12c

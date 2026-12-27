@@ -1,0 +1,403 @@
+{
+  "schema": 1,
+  "name": "quad2027",
+  "units": {
+    "length": "mm",
+    "angle": "deg",
+    "mass": "kg"
+  },
+  "conventions": {
+    "frame": "Body frame: x forward, y left, z up, origin at body center",
+    "zeroPose": "Calibration pose: coxa level, femur horizontal, tibia 90 deg to femur. Every servo reads 2048 here.",
+    "coxa": "+ = foot moves outward (abduction)",
+    "femur": "+ = knee rises",
+    "tibia": "+ = knee opens (straightens)",
+    "servoMapping": "servoDeg = dir * ratio * (q + (drive == \"linkage\" ? q_femur : 0)); servoPos = 2048 + servoDeg * 4096/360"
+  },
+  "body": {
+    "length": 330,
+    "width": 190,
+    "height": 105,
+    "mass": 0.519,
+    "offset": {
+      "x": 9.1,
+      "y": -0.2,
+      "z": -5.8
+    }
+  },
+  "hips": {
+    "x": 135.7,
+    "y": 82.2,
+    "z": 0
+  },
+  "leg": {
+    "femurOffset": {
+      "x": -47,
+      "y": 15.7,
+      "z": 0
+    },
+    "femurLength": 97.6,
+    "tibiaLength": 110.1,
+    "footRadius": 11,
+    "femurPoints": {
+      "front": "backward",
+      "rear": "backward"
+    },
+    "mirrorFrontRear": false,
+    "mass": {
+      "coxa": 0.075,
+      "femur": 0.103,
+      "tibia": 0.032
+    }
+  },
+  "servoSpec": {
+    "effortNm": 2.9,
+    "velocityRadS": 4.7
+  },
+  "limits": {
+    "coxa": {
+      "min": -30,
+      "max": 30
+    },
+    "femur": {
+      "min": -90,
+      "max": 90
+    },
+    "tibia": {
+      "min": -70,
+      "max": 70
+    }
+  },
+  "legs": [
+    {
+      "n": 1,
+      "name": "Front left",
+      "end": "front",
+      "side": "left"
+    },
+    {
+      "n": 2,
+      "name": "Front right",
+      "end": "front",
+      "side": "right"
+    },
+    {
+      "n": 3,
+      "name": "Rear left",
+      "end": "rear",
+      "side": "left"
+    },
+    {
+      "n": 4,
+      "name": "Rear right",
+      "end": "rear",
+      "side": "right"
+    }
+  ],
+  "servos": [
+    {
+      "leg": 1,
+      "joint": "coxa",
+      "id": 11,
+      "dir": 1,
+      "ratio": 1,
+      "drive": "direct",
+      "calibration": {
+        "offset": 103,
+        "previousOffset": 102,
+        "time": "2026-12-17T04:47:24.016Z"
+      }
+    },
+    {
+      "leg": 1,
+      "joint": "femur",
+      "id": 12,
+      "dir": -1,
+      "ratio": 1,
+      "drive": "direct",
+      "calibration": {
+        "offset": 161,
+        "previousOffset": 161,
+        "time": "2026-12-17T04:47:24.016Z"
+      }
+    },
+    {
+      "leg": 1,
+      "joint": "tibia",
+      "id": 13,
+      "dir": -1,
+      "ratio": 1,
+      "drive": "direct",
+      "calibration": {
+        "offset": 43,
+        "previousOffset": 84,
+        "time": "2026-12-22T07:38:48.427Z"
+      }
+    },
+    {
+      "leg": 2,
+      "joint": "coxa",
+      "id": 21,
+      "dir": -1,
+      "ratio": 1,
+      "drive": "direct",
+      "calibration": {
+        "offset": 88,
+        "previousOffset": 88,
+        "time": "2026-12-17T04:47:24.016Z"
+      }
+    },
+    {
+      "leg": 2,
+      "joint": "femur",
+      "id": 22,
+      "dir": 1,
+      "ratio": 1,
+      "drive": "direct",
+      "calibration": {
+        "offset": -65,
+        "previousOffset": -91,
+        "time": "2026-12-17T04:47:24.016Z"
+      }
+    },
+    {
+      "leg": 2,
+      "joint": "tibia",
+      "id": 23,
+      "dir": 1,
+      "ratio": 1,
+      "drive": "direct",
+      "calibration": {
+        "offset": 156,
+        "previousOffset": 153,
+        "time": "2026-12-17T04:47:24.016Z"
+      }
+    },
+    {
+      "leg": 3,
+      "joint": "coxa",
+      "id": 31,
+      "dir": 1,
+      "ratio": 1,
+      "drive": "direct"
+    },
+    {
+      "leg": 3,
+      "joint": "femur",
+      "id": 32,
+      "dir": -1,
+      "ratio": 1,
+      "drive": "direct"
+    },
+    {
+      "leg": 3,
+      "joint": "tibia",
+      "id": 33,
+      "dir": -1,
+      "ratio": 1,
+      "drive": "direct"
+    },
+    {
+      "leg": 4,
+      "joint": "coxa",
+      "id": 41,
+      "dir": -1,
+      "ratio": 1,
+      "drive": "direct"
+    },
+    {
+      "leg": 4,
+      "joint": "femur",
+      "id": 42,
+      "dir": 1,
+      "ratio": 1,
+      "drive": "direct"
+    },
+    {
+      "leg": 4,
+      "joint": "tibia",
+      "id": 43,
+      "dir": 1,
+      "ratio": 1,
+      "drive": "direct"
+    }
+  ],
+  "poses": [
+    {
+      "name": "zero",
+      "legs": {
+        "1": {
+          "coxa": 0,
+          "femur": 0,
+          "tibia": 0
+        },
+        "2": {
+          "coxa": 0,
+          "femur": 0,
+          "tibia": 0
+        },
+        "3": {
+          "coxa": 0,
+          "femur": 0,
+          "tibia": 0
+        },
+        "4": {
+          "coxa": 0,
+          "femur": 0,
+          "tibia": 0
+        }
+      }
+    },
+    {
+      "name": "stand",
+      "legs": {
+        "1": {
+          "coxa": 0,
+          "femur": -40,
+          "tibia": 0
+        },
+        "2": {
+          "coxa": 0,
+          "femur": -40,
+          "tibia": 0
+        },
+        "3": {
+          "coxa": 0,
+          "femur": -40,
+          "tibia": 0
+        },
+        "4": {
+          "coxa": 0,
+          "femur": -40,
+          "tibia": 0
+        }
+      }
+    },
+    {
+      "name": "squat",
+      "legs": {
+        "1": {
+          "coxa": 0,
+          "femur": -20,
+          "tibia": -20
+        },
+        "2": {
+          "coxa": 0,
+          "femur": -20,
+          "tibia": -20
+        },
+        "3": {
+          "coxa": 0,
+          "femur": -20,
+          "tibia": -20
+        },
+        "4": {
+          "coxa": 0,
+          "femur": -20,
+          "tibia": -20
+        }
+      }
+    },
+    {
+      "name": "down",
+      "legs": {
+        "1": {
+          "coxa": -5,
+          "femur": -60,
+          "tibia": -23.1
+        },
+        "2": {
+          "coxa": -5,
+          "femur": -60,
+          "tibia": -23.1
+        },
+        "3": {
+          "coxa": -5,
+          "femur": -60,
+          "tibia": -23.1
+        },
+        "4": {
+          "coxa": -5,
+          "femur": -60,
+          "tibia": -23.1
+        }
+      }
+    },
+    {
+      "name": "down dog",
+      "legs": {
+        "1": {
+          "coxa": -5,
+          "femur": -60,
+          "tibia": -23.1
+        },
+        "2": {
+          "coxa": -5,
+          "femur": -60,
+          "tibia": -23.1
+        },
+        "3": {
+          "coxa": -5,
+          "femur": -60,
+          "tibia": 10
+        },
+        "4": {
+          "coxa": -5,
+          "femur": -60,
+          "tibia": 10
+        }
+      }
+    }
+  ],
+  "source": {
+    "file": "ROBOT-ASSEMBLY.stl",
+    "measured": "2026-12-11",
+    "notes": [
+      "STL frame mapped to body frame: body x = STL z (forward), body y = STL x (left), body z = STL y (up).",
+      "Coxa axis: horn disc normal to z at STL x=-95.17, y=0.07 (right side; left side ~2 mm closer to center).",
+      "Femur axis: horn discs normal to x at STL y=0.01, z=78.12 (front) / -201.88 (rear); intersects the coxa axis.",
+      "Knee bolt center STL y=-63.74, z=2.14. Foot ball sphere fit r=10.65, center y=-136.83, z=63.25.",
+      "Tibia is driven by a parallelogram pushrod (arm 19.9 mm = knee lever 19.9 mm, rod parallel to femur) from a servo coaxial with the femur axis that rides on the femur, so tibia drive = direct.",
+      "CAD pose = femur -40.0, tibia 0.0 (knee 90 deg): saved as the \"stand\" pose.",
+      "Body box = rails extent (STL z -207.5..157.5), crossbars 104 mm wide, 27 mm tall.",
+      "2026-12-23 remeasured from full-robot.stl (frame: body x = STL z + 153.15, y = STL x, z = STL y - 0.3). Hips 271.4 mm apart front to rear (was 208).",
+      "Coxa axis STL x=82.2, y=0.05; femur axis STL y=0.45, z=-64.4 (47 mm behind the coxa horn at z=-17.45); leg plane (foot) STL x=97.9.",
+      "Knee bolt STL y=-62.15, z=-139.30 (femur 97.6); foot ball r=11.0 at y=-153.26, z=-77.53 (tibia 110.1). CAD knee is 84 deg, femur -39.9.",
+      "Masses: 1363 g without payloads (weighed), 12 servos x 55 g, the other 703 g spread over the printed parts by volume; payloads weighed, placed at their CAD centroids."
+    ]
+  },
+  "payloads": [
+    {
+      "name": "Jetson",
+      "mass": 0.173,
+      "x": -59.2,
+      "y": 0,
+      "z": 25.5,
+      "enabled": true
+    },
+    {
+      "name": "Battery",
+      "mass": 0.138,
+      "x": -153.7,
+      "y": 0,
+      "z": 23.5,
+      "enabled": true
+    },
+    {
+      "name": "Buck converter",
+      "mass": 0.089,
+      "x": -62.3,
+      "y": 0.1,
+      "z": -0.8,
+      "enabled": true
+    },
+    {
+      "name": "Serial adapter",
+      "mass": 0.05,
+      "x": 20.9,
+      "y": 0,
+      "z": 0.7,
+      "enabled": true
+    }
+  ]
+}

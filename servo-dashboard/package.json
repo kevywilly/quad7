@@ -1,0 +1,17 @@
+{
+  "name": "servo-dashboard",
+  "version": "1.0.0",
+  "description": "Local dashboard for Feetech STS serial bus servos: monitor, move, set IDs, calibrate, save poses",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "serialport": "^12.0.0",
+    "ws": "^8.18.0"
+  }
+}

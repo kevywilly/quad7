@@ -1,0 +1,10 @@
+{
+  "httpPort": 8080,
+  "serialPort": "/dev/cu.usbmodem5B8E1130951",
+  "baudRate": 1000000,
+  "scanMaxId": 50,
+  "pollIntervalMs": 100,
+  "replyTimeoutMs": 30,
+  "defaultSpeed": 800,
+  "defaultAcc": 30
+}

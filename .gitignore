@@ -1,0 +1,23 @@
+# environments and dependencies
+.venv/
+stservo-env/
+node_modules/
+__pycache__/
+.DS_Store
+
+# CAD: large (40-75 MB), kept out of the repo
+*.stl
+
+# backups
+*.bak-*
+
+# training runs: only the kept models are tracked
+servo-dashboard/sim/runs/*
+!servo-dashboard/sim/runs/stand-12c/
+!servo-dashboard/sim/runs/trot-3/
+servo-dashboard/sim/runs/stand-12c/*
+servo-dashboard/sim/runs/trot-3/*
+!servo-dashboard/sim/runs/*/model.zip
+!servo-dashboard/sim/runs/*/normalize.pkl
+!servo-dashboard/sim/runs/*/settings.txt
+!servo-dashboard/sim/runs/*/train.log

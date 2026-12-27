@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Servo Bench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="disconnected">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <h1>Servo Bench</h1>
+        <p class="brand-sub">STS bus · <span id="link-state">server offline</span></p>
+      </div>
+    </div>
+
+    <nav class="views" role="tablist" aria-label="View">
+      <button role="tab" class="view-tab active" data-view="bench">Bench</button>
+      <button role="tab" class="view-tab" data-view="robot">Robot</button>
+    </nav>
+
+    <form class="conn" id="conn-form">
+      <label class="field">
+        <span>Port</span>
+        <select id="port-select"></select>
+      </label>
+      <button type="button" class="icon-btn" id="refresh-ports" title="Refresh port list" aria-label="Refresh port list">↻</button>
+      <label class="field narrow">
+        <span>Baud</span>
+        <select id="baud-select">
+          <option>1000000</option><option>500000</option><option>250000</option>
+          <option>128000</option><option>115200</option><option>57600</option>
+        </select>
+      </label>
+      <button type="submit" class="btn" id="connect-btn">Connect</button>
+      <span class="bus-state" id="bus-state"><i></i><b>Not connected</b></span>
+    </form>
+
+    <div class="safety">
+      <button class="btn danger" id="hold-all" title="Stop every moving servo where it is">Hold all</button>
+      <button class="btn ghost" id="relax-all" title="Torque off on every servo">Relax all</button>
+    </div>
+  </header>
+
+  <main class="layout" id="bench-view">
+    <section class="workspace" aria-label="Robot">
+      <div class="section-head">
+        <h2>Joints</h2>
+        <p class="hint">Angles are degrees from 2048. Select a joint to control it.</p>
+      </div>
+      <div class="legs" id="legs"></div>
+
+      <section class="live-model" aria-label="Live model">
+        <div class="section-head">
+          <h2>Live model</h2>
+          <p class="hint" id="lm-note">Drawn from the servo positions through robot.json. Drag to rotate, double-click to reset.</p>
+          <button class="link-btn keep" id="lm-toggle">Hide</button>
+        </div>
+        <div class="sketch" id="lm-wrap">
+          <svg id="bench-3d" viewBox="-320 -230 640 460" role="img" aria-label="Live 3D model of the robot"></svg>
+        </div>
+      </section>
+
+      <div class="others" id="others-wrap" hidden>
+        <h3>Other servos on bus</h3>
+        <div class="others-list" id="others"></div>
+      </div>
+
+      <section class="log" aria-label="Log">
+        <div class="log-head">
+          <h3>Log</h3>
+          <button class="link-btn" id="clear-log">Clear</button>
+        </div>
+        <ol id="log"></ol>
+      </section>
+    </section>
+
+    <aside class="inspector">
+      <nav class="tabs" role="tablist">
+        <button role="tab" class="tab active" data-tab="servo">Servo</button>
+        <button role="tab" class="tab" data-tab="setup">Setup</button>
+        <button role="tab" class="tab" data-tab="poses">Poses</button>
+        <button role="tab" class="tab" data-tab="gait">Gait</button>
+      </nav>
+
+      <!-- SERVO -->
+      <section class="panel active" data-panel="servo">
+        <div class="empty" id="servo-empty">Select a joint on the left.</div>
+        <div id="servo-panel" hidden>
+          <div class="servo-title">
+            <div>
+              <span class="id-badge" id="sv-id">--</span>
+              <span class="servo-name" id="sv-name"></span>
+            </div>
+            <span class="pill" id="sv-state">offline</span>
+          </div>
+
+          <div class="dial-wrap">
+            <svg id="big-dial" class="dial big" viewBox="-110 -110 220 220" role="img" aria-label="Servo angle dial"></svg>
+            <div class="dial-readout">
+              <span class="deg" id="sv-deg">--</span>
+              <span class="raw">pos <b id="sv-pos">--</b> · goal <b id="sv-goal">--</b></span>
+              <span class="raw" id="sv-joint-line" hidden><span id="sv-joint-name"></span> joint angle <b id="sv-joint">--</b></span>
+              <span class="raw" id="sv-limit-line" hidden><i class="lim-key ok"></i>joint limit <b id="sv-limit-soft">--</b> · <i class="lim-key hard"></i>servo limit <b id="sv-limit-hard">--</b></span>
+            </div>
+          </div>
+          <p class="hint center">Click the dial to send the servo to that angle.</p>
+
+          <div class="control-block">
+            <div class="row">
+              <input type="range" id="sv-slider" min="-180" max="180" step="0.5" value="0" aria-label="Target angle">
+            </div>
+            <div class="row">
+              <label class="field inline"><span>Target °</span><input type="number" id="sv-target" step="0.5" min="-180" max="180" value="0"></label>
+              <button class="btn" id="sv-go">Go</button>
+              <button class="btn ghost" id="sv-zero" title="Go to 0° (2048)">0°</button>
+            </div>
+            <div class="nudges">
+              <button class="chip" data-nudge="-45">−45</button>
+              <button class="chip" data-nudge="-10">−10</button>
+              <button class="chip" data-nudge="-1">−1</button>
+              <button class="chip" data-nudge="1">+1</button>
+              <button class="chip" data-nudge="10">+10</button>
+              <button class="chip" data-nudge="45">+45</button>
+            </div>
+            <div class="row">
+              <label class="field inline"><span>Speed</span><input type="number" id="sv-speed" min="50" max="4000" step="50"></label>
+              <label class="field inline"><span>Acc</span><input type="number" id="sv-acc" min="0" max="254" step="5"></label>
+              <button class="btn ghost" id="sv-torque">Torque off</button>
+            </div>
+          </div>
+
+          <dl class="readings">
+            <div><dt>Speed</dt><dd id="sv-speed-now">--</dd></div>
+            <div><dt>Load</dt><dd id="sv-load">--</dd></div>
+            <div><dt>Current</dt><dd id="sv-current">--</dd></div>
+            <div><dt>Voltage</dt><dd id="sv-volt">--</dd></div>
+            <div><dt>Temp</dt><dd id="sv-temp">--</dd></div>
+            <div><dt>Errors</dt><dd id="sv-errors">--</dd></div>
+          </dl>
+
+          <details class="stored">
+            <summary>Stored settings</summary>
+            <dl class="readings compact">
+              <div><dt>Model</dt><dd id="sv-model">--</dd></div>
+              <div><dt>Mode</dt><dd id="sv-mode">--</dd></div>
+              <div><dt>Offset</dt><dd id="sv-offset">--</dd></div>
+              <div><dt>Limits</dt><dd id="sv-limits">--</dd></div>
+              <div><dt>Dead band</dt><dd id="sv-dead">--</dd></div>
+            </dl>
+            <div class="row">
+              <label class="field inline"><span>Offset</span><input type="number" id="sv-offset-input" min="-2047" max="2047"></label>
+              <button class="btn ghost" id="sv-offset-set">Set offset</button>
+            </div>
+            <div class="row">
+              <label class="field inline"><span>ID</span><input type="number" id="sv-newid" min="1" max="253"></label>
+              <button class="btn ghost" id="sv-changeid">Change ID</button>
+            </div>
+            <p class="hint">If another servo already has that ID, the two are swapped.</p>
+            <button class="btn ghost full" id="sv-posmode" hidden>Switch to position mode</button>
+          </details>
+        </div>
+      </section>
+
+      <!-- SETUP -->
+      <section class="panel" data-panel="setup">
+        <div class="step">
+          <h3><span class="num">1</span> New servo</h3>
+          <p class="hint">Plug in <b>one new servo</b>. Servos that already have a planned ID can stay connected; they're ignored. (If only one servo is connected, that one is used, whatever its ID.) It gets the new ID, switches to position mode and moves to 2048 (0°). Attach the link while it holds.</p>
+          <div class="row">
+            <label class="field grow"><span>New ID</span><select id="prep-id"></select></label>
+            <button class="btn" id="prep-go">Set ID &amp; center</button>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3><span class="num">2</span> Jig calibration</h3>
+          <p class="hint">Relax the joints, place the legs in the jig at their 0 pose, then calibrate. Each servo's current position becomes 2048.</p>
+          <table class="calib">
+            <thead><tr><th><input type="checkbox" id="calib-all" aria-label="Select all" checked></th><th>ID</th><th>Joint</th><th class="num-col">From 0</th><th class="num-col">Offset</th></tr></thead>
+            <tbody id="calib-rows"></tbody>
+          </table>
+          <div class="row">
+            <button class="btn ghost" id="calib-relax">Relax selected</button>
+            <button class="btn" id="calib-go">Calibrate selected</button>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3><span class="num">3</span> Calibration history</h3>
+          <ol class="history" id="history"></ol>
+        </div>
+
+        <div class="step">
+          <h3>Bus scan</h3>
+          <div class="row">
+            <label class="field inline"><span>Up to ID</span><input type="number" id="scan-max" min="1" max="253"></label>
+            <button class="btn ghost" id="scan-go">Scan</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- POSES -->
+      <section class="panel" data-panel="poses">
+        <div class="step">
+          <h3>Poses</h3>
+          <p class="hint">Joint-angle poses from robot.json. Create and edit them in the <button class="link-btn inline keep" data-goto-robot="poses">Robot tab</button>.</p>
+          <label class="field"><span>Move speed <b id="pose-speed-val"></b></span>
+            <input type="range" id="pose-speed" min="100" max="3000" step="50"></label>
+          <ul class="poses" id="poses"></ul>
+        </div>
+      </section>
+
+      <!-- GAIT -->
+      <section class="panel" data-panel="gait">
+        <div class="step">
+          <div class="gait-head">
+            <h3>Trot</h3>
+            <span class="pill" id="gait-state">stopped</span>
+          </div>
+          <p class="hint">Diagonal legs step together. <b>Start</b> moves the robot to the start pose, then eases into the trot over one cycle. <b>Stop</b> eases out and settles back in that pose. <b>Hold all</b> (or Esc) stops it at once.</p>
+          <label class="field"><span>Start pose</span><select id="gait-pose"></select></label>
+          <div class="row">
+            <button class="btn" id="gait-start">Start</button>
+            <button class="btn ghost" id="gait-stop">Stop</button>
+          </div>
+        </div>
+        <div class="step">
+          <h3>Settings</h3>
+          <div id="gait-params"></div>
+          <p class="gait-load" id="gait-load"></p>
+          <p class="hint" id="gait-cog"></p>
+          <p class="hint">Keep the joint speed well under the servo figure, or the feet won't reach full height: lengthen the cycle or lower the ground time. Changes apply while it runs. Settings that would reach past a joint limit are refused.</p>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- ================= ROBOT VIEW ================= -->
+  <main class="robot-view" id="robot-view" hidden>
+    <section class="stage" aria-label="Robot model">
+      <div class="section-head">
+        <h2>Model</h2>
+        <div class="seg" id="rv-source" role="group" aria-label="Show">
+          <button class="active" data-src="pose">Editing pose</button>
+          <button data-src="live">Live robot</button>
+        </div>
+        <span class="hint" id="rv-source-note"></span>
+      </div>
+
+      <div class="sketch">
+        <svg id="rv-3d" viewBox="-320 -230 640 460" role="img" aria-label="3D sketch of the robot"></svg>
+        <p class="hint sketch-hint">Drag to rotate · double-click to reset · amber = femur, light = tibia</p>
+      </div>
+
+      <div class="side">
+        <div class="side-head">
+          <h3>Side view</h3>
+          <div class="seg small" id="rv-leg-pick" role="group" aria-label="Leg"></div>
+          <span class="hint">front →  ·  dashed = calibration pose</span>
+        </div>
+        <svg id="rv-side" role="img" aria-label="Side view of one leg"></svg>
+        <dl class="readings five" id="rv-readout">
+          <div><dt>Body height</dt><dd id="ro-height">--</dd></div>
+          <div><dt>Clearance</dt><dd id="ro-clear">--</dd></div>
+          <div><dt>Knee angle</dt><dd id="ro-knee">--</dd></div>
+          <div><dt>Foot x · y · z</dt><dd id="ro-foot">--</dd></div>
+          <div><dt>CoG vs feet x · y</dt><dd id="ro-cog">--</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <aside class="rv-panel">
+      <nav class="tabs" role="tablist">
+        <button role="tab" class="tab active" data-rtab="calibrate">Calibrate</button>
+        <button role="tab" class="tab" data-rtab="geometry">Geometry</button>
+        <button role="tab" class="tab" data-rtab="joints">Joints</button>
+        <button role="tab" class="tab" data-rtab="poses">Poses</button>
+      </nav>
+
+      <!-- CALIBRATE -->
+      <section class="panel active" data-rpanel="calibrate">
+        <div class="step">
+          <h3>Calibration pose = 0 on every joint</h3>
+          <p class="hint">Every joint angle and pose is measured from this pose, and every servo reads 2048 here. It uses angles you can check with a square or a level, so it repeats exactly.</p>
+          <ul class="pose-spec">
+            <li><b>Coxa</b> level: the leg hangs straight down, its plane vertical, seen from the front.</li>
+            <li><b>Femur</b> horizontal, pointing <span id="cal-femur-dir">backward</span> from hip to knee.</li>
+            <li><b>Tibia</b> at 90° to the femur, pointing straight down.</li>
+          </ul>
+          <p class="hint">The side view on the left shows this pose dashed. Choose the <b>zero</b> pose to see it solid.</p>
+        </div>
+        <div class="step">
+          <h3>Steps</h3>
+          <ol class="steps">
+            <li><b>Each servo, one at a time:</b> Bench › Setup › <em>New servo</em>. This sets the ID and moves the servo to 2048. Attach the link as close to the calibration pose as the spline allows.</li>
+            <li><b>Build a jig</b> that holds each leg in the calibration pose. A block with a right angle for the femur and tibia works well.</li>
+            <li><b>Bench › Setup › Jig calibration:</b> relax the joints, seat the legs in the jig, then calibrate. This removes the spline error.</li>
+            <li><b>Joints tab:</b> <em>Test</em> each joint so its + direction matches the conventions.</li>
+            <li><b>Poses tab:</b> build stand, crouch and so on, then <b>Save</b>.</li>
+          </ol>
+          <button class="btn ghost keep" id="cal-goto-setup">Open Bench › Setup</button>
+        </div>
+        <div class="step">
+          <h3>Status</h3>
+          <table class="calib" id="cal-status">
+            <thead><tr><th>ID</th><th>Joint</th><th class="num-col">Now</th><th class="num-col">Offset</th><th>Calibrated</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- GEOMETRY -->
+      <section class="panel" data-rpanel="geometry">
+        <p class="hint top">Millimetres. Body frame: x forward, y left, z up, origin at the body center. Positions are for the <b>front-left</b> leg; the others are mirrored.</p>
+        <fieldset class="geo">
+          <legend>Robot</legend>
+          <label class="field"><span>Name</span><input type="text" data-path="name" data-type="text"></label>
+        </fieldset>
+        <fieldset class="geo">
+          <legend>Body</legend>
+          <div class="grid3">
+            <label class="field"><span>Length (x)</span><input type="number" data-path="body.length"></label>
+            <label class="field"><span>Width (y)</span><input type="number" data-path="body.width"></label>
+            <label class="field"><span>Height (z)</span><input type="number" data-path="body.height"></label>
+            <label class="field"><span>Mass kg</span><input type="number" step="0.01" data-path="body.mass"></label>
+          </div>
+          <p class="hint" style="margin-top:10px">Box center offset from the body origin (the point midway between the four hips). Use it if the frame isn't centered between the legs.</p>
+          <div class="grid3">
+            <label class="field"><span>Offset x</span><input type="number" data-path="body.offset.x"></label>
+            <label class="field"><span>Offset y</span><input type="number" data-path="body.offset.y"></label>
+            <label class="field"><span>Offset z</span><input type="number" data-path="body.offset.z"></label>
+          </div>
+        </fieldset>
+        <fieldset class="geo">
+          <legend>Coxa axis (hip) position</legend>
+          <p class="hint">Where the front-left coxa rotation axis sits, from the body center.</p>
+          <div class="grid3">
+            <label class="field"><span>x forward</span><input type="number" data-path="hips.x"></label>
+            <label class="field"><span>y left</span><input type="number" data-path="hips.y"></label>
+            <label class="field"><span>z up</span><input type="number" data-path="hips.z"></label>
+          </div>
+        </fieldset>
+        <fieldset class="geo">
+          <legend>Femur axis, from the coxa axis</legend>
+          <p class="hint">Offset from the coxa axis to the femur (shoulder pitch) axis. If the coxa axis is in front of the femur axis, x is negative. y is outward.</p>
+          <div class="grid3">
+            <label class="field"><span>x forward</span><input type="number" data-path="leg.femurOffset.x"></label>
+            <label class="field"><span>y outward</span><input type="number" data-path="leg.femurOffset.y"></label>
+            <label class="field"><span>z up</span><input type="number" data-path="leg.femurOffset.z"></label>
+          </div>
+          <label class="check"><input type="checkbox" data-path="leg.mirrorFrontRear" data-type="bool"> Mirror x on rear legs</label>
+        </fieldset>
+        <fieldset class="geo">
+          <legend>Links</legend>
+          <div class="grid3">
+            <label class="field"><span>Femur (axis → knee)</span><input type="number" data-path="leg.femurLength"></label>
+            <label class="field"><span>Tibia (knee → foot)</span><input type="number" data-path="leg.tibiaLength"></label>
+            <label class="field"><span>Foot radius</span><input type="number" data-path="leg.footRadius"></label>
+          </div>
+          <div class="grid2">
+            <label class="field"><span>Front femur points</span>
+              <select data-path="leg.femurPoints.front" data-type="text"><option value="backward">backward (hip → knee)</option><option value="forward">forward</option></select></label>
+            <label class="field"><span>Rear femur points</span>
+              <select data-path="leg.femurPoints.rear" data-type="text"><option value="backward">backward (hip → knee)</option><option value="forward">forward</option></select></label>
+          </div>
+        </fieldset>
+        <fieldset class="geo">
+          <legend>Mass (kg) and servo</legend>
+          <div class="grid3">
+            <label class="field"><span>Coxa</span><input type="number" step="0.005" data-path="leg.mass.coxa"></label>
+            <label class="field"><span>Femur</span><input type="number" step="0.005" data-path="leg.mass.femur"></label>
+            <label class="field"><span>Tibia</span><input type="number" step="0.005" data-path="leg.mass.tibia"></label>
+            <label class="field"><span>Torque N·m</span><input type="number" step="0.1" data-path="servoSpec.effortNm"></label>
+            <label class="field"><span>Speed rad/s</span><input type="number" step="0.1" data-path="servoSpec.velocityRadS"></label>
+          </div>
+          <p class="hint">Used for the center of gravity, the URDF and the MuJoCo model.</p>
+        </fieldset>
+        <fieldset class="geo">
+          <legend>Payloads</legend>
+          <p class="hint">Extra masses fixed to the body: computer, battery, sensors. Position in mm from the body center (x forward, y left, z up). Untick one to leave it out, e.g. the battery while you're tethered.</p>
+          <table class="calib payloads" id="payloads-table">
+            <thead><tr><th>On</th><th>Name</th><th>kg</th><th>x</th><th>y</th><th>z</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <div class="row"><button class="btn ghost keep" id="pl-add">Add payload</button></div>
+          <p class="hint" id="pl-cog"></p>
+        </fieldset>
+      </section>
+
+      <!-- JOINTS -->
+      <section class="panel" data-rpanel="joints">
+        <div class="step">
+          <h3>Directions</h3>
+          <ul class="pose-spec">
+            <li><b>Coxa +</b> foot moves outward</li>
+            <li><b>Femur +</b> knee rises</li>
+            <li><b>Tibia +</b> knee opens (straightens)</li>
+          </ul>
+          <p class="hint"><b>Test</b> moves the joint +5°, asks whether it went the + way, flips the direction if not, then moves back.</p>
+        </div>
+        <div class="step">
+          <h3>Joint limits (°)</h3>
+          <table class="calib limits" id="limits-table">
+            <thead><tr><th>Joint</th><th>Min</th><th>Max</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <div class="row">
+            <button class="btn ghost keep" id="lim-defaults">Reset to defaults</button>
+          </div>
+          <p class="hint"><b>Find limits by hand:</b> relax a joint (Bench › Servo › Torque off), move it until it's about to bind, back off a few degrees, then click <b>← now</b>. It reads the leg chosen in the side view, or any online leg. Changes here aren't stored until you <b>Save</b>; <b>Revert</b> undoes them.</p>
+          <p class="hint">The dashboard refuses moves outside these limits. To make the servos enforce them too, even if other software misbehaves, write them into each servo. Save first, and calibrate first: the stored range follows the servo's current zero.</p>
+          <p class="hint">Tibia: keep within about ±70°. The pushrod linkage locks up at ±90°.</p>
+          <div class="row">
+            <button class="btn ghost needs-bus" id="lim-write">Write limits to servos</button>
+            <button class="btn ghost needs-bus" id="lim-clear">Clear servo limits</button>
+          </div>
+        </div>
+        <div class="step">
+          <h3>Servos</h3>
+          <table class="calib servos-table" id="servos-table">
+            <thead><tr><th>Joint</th><th>ID</th><th>Dir</th><th></th><th>Ratio</th><th>Drive</th><th class="num-col">Now</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p class="hint"><b>Ratio</b>: servo degrees per joint degree (gears or belts). <b>Linkage</b>: tibia driven from a servo at the hip by a parallel linkage, so the servo sets the tibia angle relative to the body.</p>
+        </div>
+      </section>
+
+      <!-- POSES -->
+      <section class="panel" data-rpanel="poses">
+        <div class="step">
+          <div class="row tight">
+            <label class="field grow"><span>Pose</span><select id="pz-select"></select></label>
+            <button class="btn ghost keep" id="pz-new">New</button>
+            <button class="btn ghost keep" id="pz-dup">Copy</button>
+            <button class="btn ghost keep" id="pz-rename">Rename</button>
+            <button class="btn ghost keep" id="pz-delete">Delete</button>
+          </div>
+        </div>
+        <div class="step">
+          <h3>All legs</h3>
+          <div class="all-legs" id="pz-all"></div>
+          <div class="row">
+            <button class="btn ghost keep" id="pz-under">Foot under hip</button>
+            <button class="btn ghost needs-bus" id="pz-capture">Capture from robot</button>
+          </div>
+        </div>
+        <div class="step">
+          <h3>Per leg</h3>
+          <table class="calib pose-table" id="pz-table">
+            <thead><tr><th>Leg</th><th>Coxa</th><th>Femur</th><th>Tibia</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="step">
+          <h3>Move robot</h3>
+          <label class="field"><span>Speed <b id="pz-speed-val"></b></span><input type="range" id="pz-speed" min="100" max="3000" step="50" value="800"></label>
+          <div class="row">
+            <button class="btn needs-bus" id="pz-go">Move to this pose</button>
+            <label class="check"><input type="checkbox" id="pz-live"> Live: move as I edit</label>
+          </div>
+        </div>
+      </section>
+
+      <footer class="savebar">
+        <span class="save-state" id="rv-dirty">Saved</span>
+        <button class="btn ghost keep" id="rv-revert">Revert</button>
+        <button class="btn ghost keep" id="rv-urdf">URDF</button>
+        <button class="btn ghost keep" id="rv-mjcf">MJCF</button>
+        <button class="btn keep" id="rv-save">Save</button>
+      </footer>
+    </aside>
+  </main>
+
+  <dialog id="urdf-dialog" class="wide">
+    <form method="dialog">
+      <h3 id="urdf-title">robot.urdf</h3>
+      <p class="hint" id="urdf-path"></p>
+      <pre id="urdf-text"></pre>
+      <div class="row end">
+        <button type="button" class="btn ghost keep" id="urdf-copy">Copy</button>
+        <button value="close" class="btn keep">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm">
+    <form method="dialog">
+      <h3 id="confirm-title"></h3>
+      <div id="confirm-body"></div>
+      <div class="row end">
+        <button value="cancel" class="btn ghost">Cancel</button>
+        <button value="ok" class="btn" id="confirm-ok">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
